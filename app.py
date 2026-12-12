@@ -1,9 +1,14 @@
 import logging
 import math
+import sys
+import os
+
+if __name__ == "__main__" and "--cpu" in sys.argv:
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+
 import gradio as gr
 from PIL import Image
 import base64
-import os
 from src.tryon_pipeline import StableDiffusionXLInpaintPipeline as TryonPipeline
 from src.unet_hacked_garmnet import UNet2DConditionModel as UNet2DConditionModel_ref
 from src.unet_hacked_tryon import UNet2DConditionModel
@@ -18,8 +23,6 @@ from diffusers import DDPMScheduler,AutoencoderKL
 from typing import List
 
 import torch
-import os
-import base64
 from transformers import AutoTokenizer
 import numpy as np
 from utils_mask import get_mask_location
@@ -29,7 +32,7 @@ from preprocess.humanparsing.run_parsing import Parsing
 from preprocess.openpose.run_openpose import OpenPose
 from detectron2.data.detection_utils import convert_PIL_to_numpy,_apply_exif_orientation
 from torchvision.transforms.functional import to_pil_image
-from src.background_processor import BackgroundProcessor
+
 
 def get_logo_base64():
     with open("logo.jpeg", "rb") as image_file:
@@ -191,13 +194,29 @@ def pil_to_binary_mask(pil_image, threshold=0):
     return output_mask
 
 
+if not torch.cuda.is_available() and "--cpu" not in sys.argv:
+    raise SystemExit("No CUDA device. Run check_models.py to test preprocessing. "
+                     "Use --cpu only on a high-memory host for experimental float32 inference.")
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+model_dtype = torch.float16 if device == "cuda:0" else torch.float32
+
+for checkpoint in (
+    'ckpt/densepose/model_final_162be9.pkl',
+    'ckpt/humanparsing/parsing_atr.onnx',
+    'ckpt/humanparsing/parsing_lip.onnx',
+    'ckpt/openpose/ckpts/body_pose_model.pth',
+):
+    if not os.path.isfile(checkpoint) or os.path.getsize(checkpoint) < 1024:
+        raise SystemExit(f"Missing model weights at {checkpoint}. Run git lfs pull from the repo root.")
+
 base_path = 'yisol/IDM-VTON'
 example_path = os.path.join(os.path.dirname(__file__), 'example')
 
 unet = UNet2DConditionModel.from_pretrained(
     base_path,
     subfolder="unet",
-    torch_dtype=torch.float16,
+    torch_dtype=model_dtype,
 )
 unet.requires_grad_(False)
 
@@ -222,28 +241,28 @@ noise_scheduler = DDPMScheduler.from_pretrained(base_path, subfolder="scheduler"
 text_encoder_one = CLIPTextModel.from_pretrained(
     base_path,
     subfolder="text_encoder",
-    torch_dtype=torch.float16,
+    torch_dtype=model_dtype,
 )
 text_encoder_two = CLIPTextModelWithProjection.from_pretrained(
     base_path,
     subfolder="text_encoder_2",
-    torch_dtype=torch.float16,
+    torch_dtype=model_dtype,
 )
 image_encoder = CLIPVisionModelWithProjection.from_pretrained(
     base_path,
     subfolder="image_encoder",
-    torch_dtype=torch.float16,
+    torch_dtype=model_dtype,
     )
 vae = AutoencoderKL.from_pretrained(base_path,
                                     subfolder="vae",
-                                    torch_dtype=torch.float16,
+                                    torch_dtype=model_dtype,
 )
 
 # "stabilityai/stable-diffusion-xl-base-1.0",
 UNet_Encoder = UNet2DConditionModel_ref.from_pretrained(
     base_path,
     subfolder="unet_encoder",
-    torch_dtype=torch.float16,
+    torch_dtype=model_dtype,
 )
 
 
@@ -274,7 +293,7 @@ pipe = TryonPipeline.from_pretrained(
         tokenizer_2 = tokenizer_two,
         scheduler = noise_scheduler,
         image_encoder=image_encoder,
-        torch_dtype=torch.float16,
+        torch_dtype=model_dtype,
 )
 pipe.unet_encoder = UNet_Encoder
 # pipe.garment_net = enhancedGarmentNet
@@ -301,11 +320,7 @@ def is_cropping_required(width, height):
 
 def start_tryon(human_img_dict, garm_img, prompt_text, denoise_steps, seed, garment_category="upper_body", arm_width="dc", progress=gr.Progress()):
     logging.info("Starting try on")
-    print(f"Input: {human_img_dict}")
-    gr.Info("Starting try on....Please wait ~30 secs")
     progress(0, desc="Initializing virtual try-on...")
-    #device = "cuda"
-    device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
     
     progress(0.05, desc="Loading models to device...")
     openpose_model.preprocessor.body_estimation.model.to(device)
@@ -379,7 +394,7 @@ def start_tryon(human_img_dict, garm_img, prompt_text, denoise_steps, seed, garm
     progress(0.4, desc="Encoding text prompts...")
     with torch.no_grad():
         # Extract the images
-        with torch.cuda.amp.autocast():
+        with torch.cuda.amp.autocast(enabled=device == "cuda:0"):
             with torch.no_grad():
                 # MODIFIED: Use prompt if provided, otherwise use default
                 if prompt_text and prompt_text.strip():
@@ -431,8 +446,8 @@ def start_tryon(human_img_dict, garm_img, prompt_text, denoise_steps, seed, garm
 
 
                     progress(0.5, desc="Preparing tensors for generation...")
-                    pose_img =  tensor_transfrom(pose_img).unsqueeze(0).to(device,torch.float16)
-                    garm_tensor =  tensor_transfrom(garm_img).unsqueeze(0).to(device,torch.float16)
+                    pose_img =  tensor_transfrom(pose_img).unsqueeze(0).to(device, model_dtype)
+                    garm_tensor =  tensor_transfrom(garm_img).unsqueeze(0).to(device, model_dtype)
                     
                     # FIXED: Handle seed conversion and random seed case
                     if seed is None or seed == -1:
@@ -449,16 +464,16 @@ def start_tryon(human_img_dict, garm_img, prompt_text, denoise_steps, seed, garm
                         progress(diffusion_progress, desc=f"Diffusion step {step+1}/{denoise_steps}")
                     
                     images = pipe(
-                        prompt_embeds=prompt_embeds.to(device,torch.float16),
-                        negative_prompt_embeds=negative_prompt_embeds.to(device,torch.float16),
-                        pooled_prompt_embeds=pooled_prompt_embeds.to(device,torch.float16),
-                        negative_pooled_prompt_embeds=negative_pooled_prompt_embeds.to(device,torch.float16),
+                        prompt_embeds=prompt_embeds.to(device, model_dtype),
+                        negative_prompt_embeds=negative_prompt_embeds.to(device, model_dtype),
+                        pooled_prompt_embeds=pooled_prompt_embeds.to(device, model_dtype),
+                        negative_pooled_prompt_embeds=negative_pooled_prompt_embeds.to(device, model_dtype),
                         num_inference_steps=denoise_steps,
                         generator=generator,
                         strength = 1.0,
-                        pose_img = pose_img.to(device,torch.float16),
-                        text_embeds_cloth=prompt_embeds_c.to(device,torch.float16),
-                        cloth = garm_tensor.to(device,torch.float16),
+                        pose_img = pose_img.to(device, model_dtype),
+                        text_embeds_cloth=prompt_embeds_c.to(device, model_dtype),
+                        cloth = garm_tensor.to(device, model_dtype),
                         mask_image=mask,
                         image=human_img, 
                         height=HEIGHT,
@@ -478,8 +493,16 @@ def start_tryon(human_img_dict, garm_img, prompt_text, denoise_steps, seed, garm
         final_image = images[0]
     
     progress(1.0, desc="Virtual try-on complete!")
-    gr.Info("Virtual try-on complete!")
     return final_image, mask_gray
+
+# The Next.js client speaks multipart HTTP, independent of the Gradio event queue.
+if __name__ == "__main__" and "--api" in sys.argv:
+    import uvicorn
+    from fitting_api import create_api
+
+    uvicorn.run(create_api(start_tryon), host="127.0.0.1", port=7860)
+    raise SystemExit(0)
+
 
 garm_list = os.listdir(os.path.join(example_path,"cloth"))
 garm_list_path = [os.path.join(example_path,"cloth",garm) for garm in garm_list]
@@ -839,4 +862,5 @@ with image_blocks as demo:
         api_name="tryon_full"
     )
 
-image_blocks.launch(share=True)
+if __name__ == "__main__":
+    image_blocks.launch(share=False)

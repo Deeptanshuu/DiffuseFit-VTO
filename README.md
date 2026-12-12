@@ -1,102 +1,72 @@
-# DiffuseFit Virtual Try-On Application
+# DiffuseFit
 
-A deep learning powered virtual try-on application that allows users to visualize clothing items on their own photos.
+Pick a jacket, a tee or a shirt and drag the divider to compare two looks. To try a piece on your own photo, open the fitting room and connect the local IDM-VTON model.
 
-## Overview
+[Run the lookbook](#run-the-lookbook) · [Connect the model](#connect-the-model) · [HTTP API](API_DOCUMENTATION.md)
 
-This project implements a state-of-the-art virtual try-on system using diffusion models and computer vision techniques to generate realistic garment try-on images. Users can upload a person image, a clothing item, and optionally a background to see how the clothing would look when worn by the person.
+<img src="docs/assets/lookbook.png" width="880" alt="DiffuseFit showing the red track jacket on a model, with three garment choices and a Compare button.">
 
-## Features
+The lookbook uses three AI illustrations made for the interface. They load instantly and were created separately from IDM-VTON. Only the fitting room runs inference.
 
-- Upload or select person images and garment images
-- Automatic body parsing and pose estimation
-- Clothing description support for better fitting
-- Custom background support
-- Advanced settings to control the generation process
-- Web interface with API endpoint support
+## Run the lookbook
 
-## Technical Stack
+With [Bun](https://bun.sh/) installed, run these commands from the repository root.
 
-- **Core Models**:
-  - Stable Diffusion XL for image generation
-  - DensePose for 3D human body mapping
-  - OpenPose for human pose estimation
-  - Human parsing for body segmentation
-
-- **Frameworks**:
-  - PyTorch for deep learning processing
-  - Gradio for the web interface
-  - Hugging Face Transformers for text and image encoders
-  - Diffusers library for diffusion model pipeline
-
-- **Pre-trained Models**:
-  - Base model: `yisol/IDM-VTON`
-  - Includes UNet, CLIP encoders, VAE components
-
-## Installation
-
-1. Create and activate a conda environment:
-```
-conda create -n VTON python=3.10
-conda activate VTON
+```sh
+cd nextjs-example
+bun install --frozen-lockfile
+bun run dev
 ```
 
-2. Install the required packages:
-```
-pip install -r requirements.txt
-```
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Pick a garment and press **Compare**. Drag the line or use the arrow keys. The lookbook works without Python, a GPU or any model files.
 
-3. Download the checkpoint files (not included in the repository).
+For a static build, run `bun run build` in the same directory. Next.js writes the site to `out/`. Generating new images still requires the Python service.
 
-## Usage
+## Connect the model
 
-1. Activate the environment:
-```
-conda activate VTON
-```
+Keep the site open. From the repository root in a second terminal, use [Git LFS](https://git-lfs.com/) and [uv](https://docs.astral.sh/uv/) to set up Python and the four local checkpoints.
 
-2. Run the application:
-```
-python app.py
+```sh
+git lfs install --local
+git lfs pull
+git lfs fsck
+uv venv --python 3.11
+uv pip install -r requirements.txt
+uv run python check_models.py
 ```
 
-3. Open the provided URL in your browser to access the interface
+The check runs both parsing networks, OpenPose and DensePose on a sample portrait. It works on CPU and stops before downloading the diffusion model. If a checkpoint is only a few hundred bytes, it still contains an LFS pointer.
 
-## Workflow
+For generation, use a CUDA-capable NVIDIA host. The first run downloads [IDM-VTON](https://huggingface.co/yisol/IDM-VTON) and can take a while. Wait for the health endpoint to respond before generating.
 
-1. The system processes the input person image to identify body poses and segments
-2. The garment image is analyzed and encoded
-3. A diffusion model generates a realistic composite image showing the clothing on the person
-4. Optional background processing can be applied to the final result
-
-## Advanced Options
-
-- **Denoising Steps**: Control the quality of the generated image (20-40)
-- **Seed**: Set a specific random seed for reproducible results
-- **Auto-masking**: Toggle automatic detection of areas to apply garments
-- **Auto-cropping**: Automatically handle images with different aspect ratios
-
-## API Usage
-
-The application exposes an API endpoint that can be accessed programmatically:
-
-```
-curl -X POST http://localhost:7860/api/tryon -F "imgs=@person.jpg" -F "garm_img=@garment.jpg" -F "prompt=blue t-shirt" -F "is_checked=true"
+```sh
+uv run python app.py --api
 ```
 
-## Project Structure
+Open **Fitting room**. Use a front-facing portrait with the full outfit in frame. The model works on a 3∶4 crop, so leave some space around the shoulders. Add a garment on a plain background, choose the garment type and press **Generate try-on**. Use **Compare** to inspect the change and **Save** to download the PNG.
 
-- `app.py`: Main application file with the Gradio interface
-- `apply_net.py`: DensePose application
-- `utils_mask.py`: Mask generation utilities
-- `preprocess/`: Contains OpenPose and human parsing models
-- `src/`: Core model implementations
-- `configs/`: Configuration files for DensePose
+The browser keeps selected files local until you generate. The default API listens on [127.0.0.1:7860](http://127.0.0.1:7860/api/health). The [API guide](API_DOCUMENTATION.md) covers running the model on a separate GPU machine.
 
-## Credits
+## How a fitting works
 
-This project uses models and techniques from the following projects:
-- Stable Diffusion XL
-- DensePose
-- OpenPose
-- Human Parsing
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fitting-dark.svg">
+  <img src="docs/assets/fitting-light.svg" width="880" alt="Next.js sends two photos to FastAPI. Pose and parsing networks locate the garment region, then IDM-VTON draws the new look.">
+</picture>
+
+OpenPose finds the joints. The parsing networks separate clothes from hair, skin and background. Together they define the area to redraw. DensePose supplies a body map so the diffusion model can follow the pose.
+
+IDM-VTON draws at 768 × 1024. For portraits with a different aspect ratio, the app puts the generated crop back into the original frame. Check cuffs, hands and printed details closely. The image gives a visual impression and cannot predict size or physical fit.
+
+## Development
+
+| Check | Command |
+| --- | --- |
+| Frontend types and production build | `cd nextjs-example && bun run build && bun run check` |
+| API contract with a test double | `uv run python -m unittest -v test_fitting_api` |
+| Local checkpoint inference on CPU | `uv run python check_models.py` |
+| Original Gradio interface, instead of the HTTP service | `uv run python app.py` |
+
+The CPU checkpoint check and API tests do not exercise the final diffusion step. The experimental `--cpu` option uses float32 and requires substantial memory. Prefer CUDA for a full fitting.
+
+Built on [IDM-VTON](https://github.com/yisol/IDM-VTON), [DensePose](https://github.com/facebookresearch/detectron2/tree/main/projects/DensePose), [OpenPose](https://github.com/CMU-Perceptual-Computing-Lab/openpose) and [Diffusers](https://github.com/huggingface/diffusers).

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="116" viewBox="0 0 880 116" role="img" aria-labelledby="t d">
+<title id="t">From photos to a fitting</title>
+<desc id="d">Next.js sends the portrait and garment to FastAPI. Python calculates the pose and clothing mask. IDM-VTON generates the new look and the API returns a PNG.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;font-size:14px;font-variant-numeric:tabular-nums}.b{font-weight:600}.sm{font-size:13px}.cap{font-size:12px;letter-spacing:.4px}.ln,.lna{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ink{fill:#e6edf3}.mut{fill:#9198a1}.acc{fill:#c7848f}.card{fill:#151b23;stroke:#3d444d;stroke-width:1}.zone{fill:#0f141a;stroke:#3d444d;stroke-width:1;stroke-dasharray:4 4}.ln{stroke:#656c76}.lna{stroke:#c7848f}.hd{fill:#656c76}.hda{fill:#c7848f}</style>
+<rect x="0" y="4" width="202" height="108" rx="10" class="card"/>
+<rect x="14" y="18" width="32" height="32" rx="8" fill="#777777" fill-opacity="0.14"/>
+<path transform="translate(20.4 24.4) scale(0.8000)" fill="#777777" d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/>
+<text x="56" y="39" class="ink b">Next.js</text>
+<text x="14" y="74" class="ink">Portrait and garment</text>
+<text x="14" y="95" class="mut">JPG or PNG</text>
+<rect x="226" y="4" width="202" height="108" rx="10" class="card"/>
+<rect x="240" y="18" width="32" height="32" rx="8" fill="#009688" fill-opacity="0.14"/>
+<path transform="translate(246.4 24.4) scale(0.8000)" fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"/>
+<text x="282" y="39" class="ink b">FastAPI</text>
+<text x="240" y="74" class="ink">Validate both photos</text>
+<text x="240" y="95" class="mut">Read fitting settings</text>
+<path d="M202 34 L218 34" class="ln"/>
+<polygon points="226,34 218,29.5 218,38.5" class="hd"/>
+<rect x="452" y="4" width="202" height="108" rx="10" class="card"/>
+<rect x="466" y="18" width="32" height="32" rx="8" fill="#0467DF" fill-opacity="0.14"/>
+<path transform="translate(472.4 24.4) scale(0.8000)" fill="#0467DF" d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/>
+<text x="508" y="39" class="ink b">Pose and mask</text>
+<text x="466" y="74" class="ink">OpenPose, DensePose</text>
+<text x="466" y="95" class="mut">Human parsing</text>
+<path d="M428 34 L444 34" class="ln"/>
+<polygon points="452,34 444,29.5 444,38.5" class="hd"/>
+<rect x="678" y="4" width="202" height="108" rx="10" class="card"/>
+<rect x="692" y="18" width="32" height="32" rx="8" fill="#EE4C2C" fill-opacity="0.14"/>
+<path transform="translate(698.4 24.4) scale(0.8000)" fill="#EE4C2C" d="M12.005 0L4.952 7.053a9.865 9.865 0 000 14.022 9.866 9.866 0 0014.022 0c3.984-3.9 3.986-10.205.085-14.023l-1.744 1.743c2.904 2.905 2.904 7.634 0 10.538s-7.634 2.904-10.538 0-2.904-7.634 0-10.538l4.647-4.646.582-.665zm3.568 3.899a1.327 1.327 0 00-1.327 1.327 1.327 1.327 0 001.327 1.328A1.327 1.327 0 0016.9 5.226 1.327 1.327 0 0015.573 3.9z"/>
+<text x="734" y="39" class="ink b">IDM-VTON</text>
+<text x="692" y="74" class="ink">Draw at 768 × 1024</text>
+<text x="692" y="95" class="mut">Return a PNG</text>
+<path d="M654 34 L670 34" class="ln"/>
+<polygon points="678,34 670,29.5 670,38.5" class="hd"/>
+</svg>

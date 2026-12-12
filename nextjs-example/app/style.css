@@ -1,0 +1,758 @@
+@font-face {
+  font-family: Valve;
+  src: url("/display.otf") format("opentype");
+  font-weight: 800;
+  font-display: swap;
+}
+:root {
+  --ink: #171717;
+  --accent: #e3271c;
+  --paper: #fff;
+  --grey: #68686c;
+  --line: #dedee0;
+  --bar: 76px;
+}
+* {
+  box-sizing: border-box;
+}
+::selection {
+  background: #fac2bb;
+  color: #3c0c09;
+}
+body,
+h1,
+h2,
+p,
+fieldset {
+  margin: 0;
+}
+body {
+  font:
+    16px/1.45 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button,
+a,
+summary,
+select {
+  cursor: pointer;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+button:disabled,
+fieldset:disabled label {
+  cursor: wait;
+  opacity: 0.6;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+:focus-visible,
+.upload label:focus-within {
+  outline: 3px solid #205fd3;
+  outline-offset: 4px;
+}
+header {
+  height: var(--bar);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 3.1vw;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+  font-weight: 500;
+}
+.brand {
+  justify-self: start;
+  gap: 7px;
+  font:
+    800 33px/1 Valve,
+    Arial,
+    sans-serif;
+  letter-spacing: -1px;
+}
+.brand svg {
+  width: 35px;
+  color: var(--accent);
+}
+nav {
+  display: flex;
+  gap: 36px;
+}
+nav button {
+  position: relative;
+  color: var(--grey);
+  padding: 12px 0;
+}
+nav button::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.2s;
+}
+nav [aria-pressed="true"] {
+  color: var(--ink);
+}
+nav [aria-pressed="true"]::before {
+  transform: scale(1);
+}
+.about {
+  justify-self: end;
+  padding: 10px 0;
+}
+.about svg {
+  width: 17px;
+  transition: transform 0.25s;
+}
+main {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: start;
+  --height: max(620px, 100svh - var(--bar));
+}
+.viewer {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--height);
+  background: #c9c8cc;
+  container-type: size;
+}
+.frame,
+.split,
+.divider {
+  position: absolute;
+  inset: 0;
+}
+.frame {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cell {
+  display: block;
+  aspect-ratio: 1;
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+}
+.portrait {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: max(100cqh, 100cqw);
+  animation: develop 0.38s ease-out;
+}
+.frame img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+}
+.original .portrait {
+  animation: none;
+}
+.fitting .portrait {
+  width: min(100cqw, 100cqh);
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.viewer.fitting {
+  background: #e8e8e9;
+}
+.piece .product {
+  clip-path: inset(1%);
+  filter: brightness(1.013);
+}
+.caption,
+.tools {
+  position: absolute;
+  z-index: 2;
+  bottom: 28px;
+  color: white;
+}
+.caption {
+  left: 6%;
+  font-size: 13px;
+  bottom: 36px;
+  background: #0008;
+  padding: 4px 9px;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.tools {
+  right: 6%;
+  display: flex;
+  gap: 8px;
+}
+.tools button,
+.tools a {
+  background: #fff;
+  color: var(--ink);
+  padding: 0 19px;
+  border-radius: 24px;
+  height: 44px;
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: 500;
+  box-shadow: 0 1px 5px #0001;
+}
+.tools svg {
+  width: 18px;
+}
+.tools [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.viewer:has(.tools a) .caption,
+.viewer:has(.divider) .caption {
+  display: none;
+}
+.divider {
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 4px #0002;
+  transform: translateX(-50%);
+  display: grid;
+  align-items: center;
+  justify-content: center;
+}
+.divider span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  padding-bottom: 4px;
+  box-shadow: 0 1px 6px #0002;
+}
+.split {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.viewer:has(.split:focus-visible) .divider span {
+  outline: 3px solid #205fd3;
+}
+.catalogue,
+.studio {
+  padding: clamp(32px, 5.5vh, 80px) 5vw;
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
+  min-height: var(--height);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.catalogue {
+  height: var(--height);
+}
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 0;
+  min-height: 200px;
+  container-type: size;
+}
+.piece {
+  width: min(98cqh, 80cqw);
+  aspect-ratio: 1;
+  animation: reveal 0.38s cubic-bezier(0.22, 0.65, 0.32, 1);
+}
+.product {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+.round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: white;
+}
+.details,
+.selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.details {
+  margin: clamp(24px, 5vh, 70px) 0 30px;
+}
+h1,
+h2 {
+  font:
+    600 clamp(34px, 3.25vw, 62px)/1.06 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.description p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--grey);
+}
+.description i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.wardrobe {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.wardrobe button {
+  width: clamp(50px, 4.7vw, 80px);
+  aspect-ratio: 1;
+  padding: 5px;
+  background: #f5f5f6;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+}
+.wardrobe [aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.primary {
+  width: 100%;
+  background: var(--ink);
+  color: white;
+  padding: 0 24px;
+  min-height: 60px;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 500;
+  border-radius: 7px;
+}
+.primary svg {
+  transition: transform 0.25s;
+}
+.studio {
+  gap: 20px;
+}
+.studio p,
+dialog p {
+  color: var(--grey);
+  max-width: 52ch;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+.uploads,
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.upload {
+  position: relative;
+  min-width: 0;
+}
+.upload label {
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  background: #fafafa;
+  border: 1px dashed #b8b8bb;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.upload img {
+  width: 40px;
+  height: 52px;
+  object-fit: cover;
+}
+.upload button {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+}
+.upload button svg {
+  width: 16px;
+}
+.upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.selection {
+  justify-content: start;
+  font-size: 14px;
+}
+.pair label,
+details label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  min-width: 0;
+}
+select,
+details input {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+}
+select:disabled {
+  opacity: 0.5;
+}
+summary {
+  font-size: 15px;
+  padding: 10px 0;
+}
+details .pair {
+  margin-top: 12px;
+}
+.notice {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+code {
+  font-size: 12px;
+}
+.studio [role="alert"] {
+  font-size: 15px;
+  color: #af1811;
+}
+.cancel {
+  align-self: center;
+  text-decoration: underline;
+}
+dialog {
+  width: min(480px, 92vw);
+  border: none;
+  padding: 48px 35px 35px;
+  box-shadow: 0 10px 60px #0001;
+  border-radius: 12px;
+  color: var(--ink);
+}
+dialog[open] {
+  animation: reveal 0.28s ease;
+}
+dialog::backdrop {
+  background: #18181a77;
+  backdrop-filter: blur(5px);
+}
+dialog h2 {
+  font-size: 38px;
+}
+dialog .round {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+}
+dialog p,
+dialog a {
+  margin-top: 20px;
+}
+dialog a {
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .round:hover,
+  .tools button:hover,
+  .tools a:hover {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+  .primary:hover:not(:disabled),
+  .tools [aria-pressed="true"]:hover {
+    background: #c52319;
+  }
+  .primary:hover svg {
+    transform: translateX(4px);
+  }
+  .about:hover svg {
+    transform: rotate(90deg);
+  }
+  .about:hover,
+  nav button:hover,
+  summary:hover,
+  dialog a:hover {
+    color: #bc231a;
+  }
+  .wardrobe button:hover {
+    background: #e9e9eb;
+    transform: translateY(-2px);
+  }
+  .upload label:hover,
+  select:hover {
+    border-color: var(--ink);
+  }
+}
+@media (max-width: 1100px) {
+  .catalogue,
+  .studio {
+    padding: 36px 3.5vw;
+  }
+  .wardrobe {
+    gap: 5px;
+  }
+  .round {
+    width: 36px;
+    height: 36px;
+  }
+  .details {
+    align-items: start;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .description {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .description p {
+    margin: 0;
+  }
+  .wardrobe button {
+    width: 60px;
+  }
+}
+@media (max-width: 800px) {
+  :root {
+    --bar: 66px;
+  }
+  header {
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    padding: 0 5vw;
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 26px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  nav {
+    margin-left: auto;
+    gap: 22px;
+  }
+  nav button::before {
+    left: -10px;
+    width: 5px;
+    height: 5px;
+  }
+  .about {
+    font-size: 0;
+    gap: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  .viewer {
+    width: 100%;
+    height: clamp(360px, 108vw, 65svh);
+    position: relative;
+  }
+  .tools {
+    right: 5vw;
+    bottom: 18px;
+  }
+  .tools button,
+  .tools a {
+    height: 40px;
+    padding: 0 14px;
+  }
+  .caption {
+    left: 5vw;
+    bottom: 25px;
+    font-size: 12px;
+  }
+  .catalogue,
+  .studio {
+    min-height: 0;
+    padding: 26px 5vw 36px;
+  }
+  .catalogue {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 22px;
+  }
+  .stage {
+    grid-area: 1/2;
+    min-height: 0;
+    gap: 6px;
+    container-type: normal;
+  }
+  .stage .piece {
+    display: none;
+  }
+  .round {
+    width: 40px;
+    height: 40px;
+  }
+  .details {
+    display: contents;
+  }
+  .description {
+    grid-area: 1/1;
+    display: block;
+  }
+  .description p {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .wardrobe,
+  .primary {
+    grid-column: 1/-1;
+  }
+  .wardrobe {
+    gap: 10px;
+  }
+  .wardrobe button {
+    width: min(23vw, 115px);
+  }
+  .primary {
+    min-height: 54px;
+  }
+  .selection .wardrobe button {
+    width: clamp(48px, 15vw, 80px);
+  }
+  .upload label {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 95px;
+  }
+}
+@media (max-width: 420px) {
+  header {
+    gap: 10px;
+    font-size: 13px;
+    padding: 0 4vw;
+  }
+  .brand {
+    font-size: 20px;
+    letter-spacing: -0.9px;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  nav {
+    gap: 17px;
+  }
+  .about {
+    width: 28px;
+    height: 28px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 360px) {
+  .brand svg {
+    display: none;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+  header {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .round {
+    width: 36px;
+    height: 36px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

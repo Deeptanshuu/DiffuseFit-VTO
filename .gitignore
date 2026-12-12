@@ -2,3 +2,12 @@
 .venv
 *.zip
 *.pem
+.DS_Store
+__pycache__/
+node_modules/
+.next/
+out/
+.env*
+*.tsbuildinfo
+
+next-env.d.ts
