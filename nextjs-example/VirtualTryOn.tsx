@@ -562,7 +562,7 @@ export default function FittingRoom() {
           visual estimate and cannot predict sizing.
         </p>
         <a
-          href="https://github.com/Deeptanshuu/Virtual-Try-On"
+          href="https://github.com/Deeptanshuu/DiffuseFit-VTO"
           target="_blank"
           rel="noreferrer"
         >
