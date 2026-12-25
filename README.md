@@ -50,8 +50,8 @@ The browser keeps selected files local until you generate. The default API liste
 ## How a fitting works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fitting-dark.svg">
-  <img src="docs/assets/fitting-light.svg" width="880" alt="Next.js sends two photos to FastAPI. Pose and parsing networks locate the garment region, then IDM-VTON draws the new look.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fitting-dark.jpg">
+  <img src="docs/assets/fitting-light.jpg" width="880" alt="DiffuseFit IDM-VTON inference pipeline from a real RTX 6000 run: person and garment inputs, OpenPose/parsing/DensePose conditioning, 13-channel dual-UNet diffusion across 30 steps, and VAE decode.">
 </picture>
 
 OpenPose finds the joints. The parsing networks separate clothes from hair, skin and background. Together they define the area to redraw. DensePose supplies a body map so the diffusion model can follow the pose.
